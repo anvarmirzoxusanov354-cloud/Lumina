@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Admin product create error:", err);
     return NextResponse.json(
-      { error: "Mahsulot qo‘shishda server xatoligi yuz berdi" },
+      { error: "Mahsulot qo'shishda server xatoligi yuz berdi" },
       { status: 500 }
     );
   }
