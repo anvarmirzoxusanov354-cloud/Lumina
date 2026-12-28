@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ruby-bg: #120407;
+  --ruby-surface: #1e070c;
+  --ruby-border: rgba(244, 63, 94, 0.22);
+  --ruby-glow: rgba(190, 18, 60, 0.35);
+  --gold-gradient: linear-gradient(
+    135deg,
+    #8a5a19 0%,
+    #d4af37 30%,
+    #fff2a6 52%,
+    #c9962c 76%,
+    #6e4512 100%
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  background-color: var(--ruby-bg);
+  color: #fdf2f4;
+  min-height: 100%;
+  overflow-x: hidden;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Butun sayt bo‘ylab Dark Ruby bokeh foni */
+body {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(225, 29, 72, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 82% 22%, rgba(159, 18, 57, 0.32) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(136, 19, 55, 0.26) 0%, transparent 50%),
+    linear-gradient(180deg, #1b060a 0%, #100306 55%, #0c0204 100%);
+  background-attachment: fixed;
+}
+
+/* Barcha katta sarlavhalar metallik/shampan tillarang */
+h1 {
+  color: #f5dfa3;
+  text-shadow: 0 2px 24px rgba(212, 175, 55, 0.22);
+}
+
+h2,
+h3 {
+  color: #f5dfa3;
+}
+
+/* Katalog va boshqa cardlar: Dark Ruby ichki fon + nozik metallik tillarang ramka */
+.ruby-card {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 10, 18, 0.78) 0%,
+    rgba(22, 5, 10, 0.88) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 10px 30px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 242, 166, 0.14);
+  transition:
+    border-color 0.65s ease,
+    box-shadow 0.65s ease,
+    transform 0.65s ease;
+}
+
+.ruby-card:hover {
+  border-color: rgba(255, 232, 133, 0.72);
+  box-shadow:
+    0 14px 36px -10px rgba(225, 29, 72, 0.35),
+    0 0 18px rgba(212, 175, 55, 0.22);
+}
+
+/* Aylanayotgan reklama lentasi va mayda urg'ular uchun metallik tillarang matn */
+.gold-text {
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ruby-btn {
+  background: linear-gradient(135deg, #9f1239 0%, #e11d48 100%);
+  box-shadow: 0 0 24px rgba(225, 29, 72, 0.42);
+  transition:
+    background 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.ruby-btn:hover {
+  background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%);
+  box-shadow: 0 0 32px rgba(244, 63, 94, 0.6);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(108vh) translateX(28px);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
