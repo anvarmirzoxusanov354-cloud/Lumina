@@ -23,7 +23,7 @@ export interface AdminUserOrder {
   status: string;
   totalAmount: number;
   createdAt: string;
-  items: { product: { name: string }; quantity: number }[];
+  items: { id?: string; quantity: number; product?: { name: string } }[];
 }
 
 export interface AdminUser {
