@@ -6,6 +6,10 @@ import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
+function formatUzTime(date: Date) {
+  return date.toLocaleString("uz-UZ", { timeZone: "Asia/Tashkent" });
+}
+
 export default async function AdminUserDetailPage({
   params,
 }: {
@@ -80,9 +84,16 @@ export default async function AdminUserDetailPage({
           </h1>
           <p className="text-sm text-[#fdf2f4]/70">{user.email}</p>
         </div>
-        <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1.5 text-xs font-semibold text-amber-200">
-          {user.role}
-        </span>
+        <div className="flex items-center gap-2">
+          {user.isBlocked && (
+            <span className="rounded-full border border-rose-400/50 bg-rose-500/20 px-4 py-1.5 text-xs font-semibold text-rose-200">
+              BLOKLANGAN
+            </span>
+          )}
+          <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-4 py-1.5 text-xs font-semibold text-amber-200">
+            {user.role}
+          </span>
+        </div>
       </div>
 
       {/* Statistika */}
@@ -119,13 +130,13 @@ export default async function AdminUserDetailPage({
         <p>
           Ro‘yxatdan o‘tgan:{" "}
           <span className="text-amber-200">
-            {user.createdAt.toLocaleString("uz-UZ")}
+            {formatUzTime(user.createdAt)}
           </span>
         </p>
         <p>
           Oxirgi faollik:{" "}
           <span className="text-amber-200">
-            {user.updatedAt.toLocaleString("uz-UZ")}
+            {formatUzTime(user.updatedAt)}
           </span>
         </p>
         <p>
@@ -161,7 +172,7 @@ export default async function AdminUserDetailPage({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs text-[#fdf2f4]/70">
-                      {order.createdAt.toLocaleString("uz-UZ")}
+                      {formatUzTime(order.createdAt)}
                     </div>
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-semibold ${

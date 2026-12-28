@@ -11,6 +11,17 @@ export default function RubyNavbar() {
   const [query, setQuery] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const role = data?.user?.role ?? data?.role;
+        setIsAdmin(role === "ADMIN");
+      })
+      .catch(() => setIsAdmin(false));
+  }, []);
 
   useEffect(() => {
     const loadCount = () => {
@@ -41,7 +52,7 @@ export default function RubyNavbar() {
   };
 
   return (
-   <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#d4af37]/30 bg-[#140408]/90 shadow-[0_8px_30px_rgba(212,175,55,0.08)] backdrop-blur-xl">
+    <header className="fixed left-0 right-0 top-0 z-50 w-full border-b border-[#d4af37]/30 bg-[#140408]/90 shadow-[0_8px_30px_rgba(212,175,55,0.08)] backdrop-blur-xl">
       <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5">
@@ -58,7 +69,7 @@ export default function RubyNavbar() {
           </span>
         </Link>
 
-        {/* Desktop: Katalog / Kabinet / Admin */}
+        {/* Desktop: Katalog / Kabinet / Admin (faqat ADMIN ga) */}
         <div className="hidden items-center gap-6 text-xs font-semibold md:flex">
           <Link href="/catalog" className="text-rose-100/85 transition hover:text-[#fff2a6]">
             Katalog
@@ -66,12 +77,14 @@ export default function RubyNavbar() {
           <Link href="/account" className="text-rose-100/85 transition hover:text-[#fff2a6]">
             Kabinet
           </Link>
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/10 px-3 py-1 text-[#fff2a6] transition hover:border-[#fff2a6]/80 hover:bg-[#d4af37]/20"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-[#d4af37]" /> Admin
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/45 bg-[#d4af37]/10 px-3 py-1 text-[#fff2a6] transition hover:border-[#fff2a6]/80 hover:bg-[#d4af37]/20"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 text-[#d4af37]" /> Admin
+            </Link>
+          )}
         </div>
 
         {/* Desktop: Mini qidiruv */}
@@ -143,13 +156,15 @@ export default function RubyNavbar() {
             >
               Kabinet
             </Link>
-            <Link
-              href="/admin"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/10 px-4 py-2.5 text-[#fff2a6] transition hover:bg-[#d4af37]/20"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#d4af37]" /> Admin panel
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/10 px-4 py-2.5 text-[#fff2a6] transition hover:bg-[#d4af37]/20"
+              >
+                <ShieldCheck className="h-4 w-4 text-[#d4af37]" /> Admin panel
+              </Link>
+            )}
           </div>
         </div>
       )}

@@ -26,6 +26,13 @@ export async function POST(req: Request) {
       );
     }
 
+    if (user.isBlocked) {
+      return NextResponse.json(
+        { error: "Akkauntingiz administrator tomonidan bloklangan." },
+        { status: 403 }
+      );
+    }
+
     const isValid = await bcrypt.compare(
       parsed.data.password,
       user.passwordHash
@@ -38,6 +45,12 @@ export async function POST(req: Request) {
       );
     }
 
+    // Oxirgi kirish / faollik vaqtini real vaqtda yangilash
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { updatedAt: new Date() },
+    });
+
     const res = NextResponse.json({
       id: user.id,
       name: user.name,
@@ -45,13 +58,20 @@ export async function POST(req: Request) {
       role: user.role,
     });
 
-    res.cookies.set("obsidian_user_id", user.id, {
+    const cookieOptions = {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "lax" as const,
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
-    });
+    };
+
+    res.cookies.set("obsidian_user_id", user.id, cookieOptions);
+    res.cookies.set(
+      "obsidian_session_version",
+      String(user.sessionVersion),
+      cookieOptions
+    );
 
     return res;
   } catch {
