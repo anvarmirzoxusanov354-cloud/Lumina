@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 type Category =
@@ -326,9 +327,10 @@ export default function AdminDashboardClient({
           </h2>
           <div className="space-y-3">
             {initialUsers.map((u) => (
-              <div
+              <Link
                 key={u.id}
-                className="rounded-xl border border-amber-500/20 bg-[#160408]/80 p-4"
+                href={`/admin/users/${u.id}`}
+                className="block rounded-xl border border-amber-500/20 bg-[#160408]/80 p-4 transition hover:border-amber-400/60"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -338,10 +340,10 @@ export default function AdminDashboardClient({
                     <div className="text-xs text-[#fdf2f4]/70">{u.email}</div>
                   </div>
                   <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs text-amber-200">
-                    {u.role} · {u.orders.length} ta buyurtma
+                    {u.role} · {u.orders.length} ta buyurtma →
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
