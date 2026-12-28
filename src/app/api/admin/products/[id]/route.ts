@@ -1,89 +1,94 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { Category } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-
-const DEFAULT_IMAGES: Record<Category, string> = {
-  SMARTPHONE: "/images/smartphone.png",
-  LAPTOP_APPLE: "/images/laptop.png",
-  LAPTOP_WINDOWS: "/images/laptop.png",
-  SMARTWATCH: "/images/watch.png",
-  EARBUDS: "/images/earbuds.png",
-};
-
-function makeSlug(name: string) {
-  const base = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return `${base || "product"}-${Date.now().toString(36)}`;
-}
 
 async function requireAdmin() {
   const cookieStore = await cookies();
   const userId = cookieStore.get("obsidian_user_id")?.value;
   if (!userId) return null;
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true },
+  });
+
   if (!user || user.role !== "ADMIN") return null;
   return user;
 }
 
-export async function POST(req: NextRequest) {
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
     const admin = await requireAdmin();
     if (!admin) {
       return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
     }
 
+    const { id } = await context.params;
     const body = await req.json();
-    const name = String(body.name || "").trim();
-    const brand = String(body.brand || "").trim();
-    const category = body.category as Category;
-    const basePrice = Number(body.basePrice);
-    const description =
-      String(body.description || "").trim() ||
-      `${brand} ${name} — original kafolatli yangi model.`;
-    const fallbackImage =
-      String(body.fallbackImage || "").trim() ||
-      DEFAULT_IMAGES[category] ||
-      "/images/smartphone.png";
 
-    if (!name || !brand || !Object.values(Category).includes(category)) {
-      return NextResponse.json(
-        { error: "Nomi, brend va kategoriya to‘liq kiritilishi shart" },
-        { status: 400 }
-      );
+    const data: Record<string, unknown> = {};
+    if (typeof body.fallbackImage === "string") {
+      data.fallbackImage = body.fallbackImage.trim();
+    }
+    if (typeof body.name === "string" && body.name.trim()) {
+      data.name = body.name.trim();
+    }
+    if (typeof body.brand === "string" && body.brand.trim()) {
+      data.brand = body.brand.trim();
+    }
+    if (body.basePrice !== undefined && Number(body.basePrice) > 0) {
+      data.basePrice = Math.round(Number(body.basePrice));
     }
 
-    if (!Number.isFinite(basePrice) || basePrice <= 0) {
-      return NextResponse.json(
-        { error: "Narx 0 dan katta bo‘lishi kerak" },
-        { status: 400 }
-      );
-    }
-
-    const product = await prisma.product.create({
-      data: {
-        name,
-        slug: makeSlug(name),
-        brand,
-        category,
-        basePrice: Math.round(basePrice),
-        description,
-        fallbackImage,
-        model3dUrl: "",
-        specs: {},
-        featured: false,
+    const product = await prisma.product.update({
+      where: { id },
+      data,
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        category: true,
+        basePrice: true,
+        fallbackImage: true,
       },
     });
 
-    return NextResponse.json({ product }, { status: 201 });
+    return NextResponse.json({ product });
   } catch (err) {
-    console.error("Admin product create error:", err);
+    console.error("ADMIN UPDATE PRODUCT ERROR:", err);
     return NextResponse.json(
-      { error: "Mahsulot qo'shishda server xatoligi yuz berdi" },
+      { error: "Mahsulotni yangilashda xatolik yuz berdi" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const admin = await requireAdmin();
+    if (!admin) {
+      return NextResponse.json({ error: "Ruxsat yo‘q" }, { status: 403 });
+    }
+
+    const { id } = await context.params;
+
+    await prisma.$transaction([
+      prisma.cartItem.deleteMany({ where: { productId: id } }),
+      prisma.orderItem.deleteMany({ where: { productId: id } }),
+      prisma.product.delete({ where: { id } }),
+    ]);
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("ADMIN DELETE PRODUCT ERROR:", err);
+    return NextResponse.json(
+      { error: "Mahsulotni o‘chirishda xatolik yuz berdi" },
       { status: 500 }
     );
   }
