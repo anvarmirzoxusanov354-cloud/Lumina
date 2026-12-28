@@ -73,6 +73,8 @@ export async function POST(req: NextRequest) {
         basePrice: Math.round(basePrice),
         description,
         fallbackImage,
+        model3dUrl: "",
+        specs: {},
         featured: false,
       },
     });

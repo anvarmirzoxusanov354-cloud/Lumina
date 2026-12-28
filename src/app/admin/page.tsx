@@ -1,9 +1,9 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import AdminDashboardClient from "@/components/admin/AdminDashboardClient";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
 
 export const instant = false;
 
@@ -12,55 +12,68 @@ export default async function AdminPage() {
   const userId = cookieStore.get("obsidian_user_id")?.value;
   if (!userId) redirect("/login");
 
-  const currentUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, email: true, role: true },
-  });
-
-  if (!currentUser || currentUser.role !== "ADMIN") redirect("/login");
+  const currentUser = await prisma.user.findUnique({ where: { id: userId } });
+  if (!currentUser || currentUser.role !== "ADMIN") redirect("/");
 
   const [products, users] = await Promise.all([
     prisma.product.findMany({
-      select: { id: true, name: true, brand: true, category: true, basePrice: true },
       orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        brand: true,
+        category: true,
+        basePrice: true,
+        fallbackImage: true,
+      },
     }),
     prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
       select: {
         id: true,
         name: true,
         email: true,
         role: true,
         orders: {
+          orderBy: { createdAt: "desc" },
           select: {
             id: true,
-            totalAmount: true,
             status: true,
-            items: {
-              select: { quantity: true, product: { select: { name: true } } },
-            },
+            totalAmount: true,
+            createdAt: true,
+            items: { select: { id: true, quantity: true } },
           },
-          orderBy: { createdAt: "desc" },
         },
       },
-      orderBy: { createdAt: "desc" },
     }),
   ]);
 
+  const serializedUsers = users.map((u) => ({
+    ...u,
+    orders: u.orders.map((o) => ({
+      ...o,
+      createdAt: o.createdAt.toISOString(),
+    })),
+  }));
+
   return (
-    <main className="min-h-screen bg-[#050608] text-white">
-      <header className="border-b border-white/10 bg-black/70 backdrop-blur-xl">
+    <main className="min-h-screen bg-transparent text-rose-50">
+      <header className="sticky top-0 z-50 border-b border-[#d4af37]/30 bg-[#140408]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-blue-400" />
-            <span className="text-lg font-semibold tracking-tight">
-              OBSIDIAN<span className="text-blue-500">3D</span> Admin
+          <div className="flex items-center gap-2 text-lg font-bold tracking-tight text-white">
+            <ShieldCheck className="h-5 w-5 text-[#d4af37]" />
+            <span>
+              <span className="gold-text">LUMINA</span> Admin
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs text-zinc-400">
-            <span className="hidden sm:inline">{currentUser.email}</span>
+
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-rose-100/65 sm:inline">
+              {currentUser.email}
+            </span>
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-white hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 px-3.5 py-1.5 text-xs font-medium text-[#fff2a6] transition hover:border-[#fff2a6]/80 hover:bg-[#d4af37]/20"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Saytga qaytish
             </Link>
@@ -69,7 +82,10 @@ export default async function AdminPage() {
       </header>
 
       <div className="mx-auto max-w-7xl px-6 py-10">
-        <AdminDashboardClient initialProducts={products} initialUsers={users} />
+        <AdminDashboardClient
+          initialProducts={products}
+          initialUsers={serializedUsers}
+        />
       </div>
     </main>
   );
