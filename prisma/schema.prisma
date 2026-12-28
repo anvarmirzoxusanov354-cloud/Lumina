@@ -29,6 +29,8 @@ enum OrderStatus {
 }
 
 model User {
+  isBlocked      Boolean  @default(false)
+  sessionVersion Int      @default(1)
   id            String    @id @default(cuid())
   name          String?
   email         String    @unique

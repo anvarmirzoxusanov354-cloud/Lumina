@@ -1,3 +1,4 @@
+import UserModerationButtons from "@/components/admin/UserModerationButtons";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect, notFound } from "next/navigation";
@@ -29,6 +30,7 @@ export default async function AdminUserDetailPage({
       name: true,
       email: true,
       role: true,
+      isBlocked: true,
       createdAt: true,
       updatedAt: true,
       orders: {
@@ -132,6 +134,9 @@ export default async function AdminUserDetailPage({
             {user.cartItems.reduce((s, c) => s + c.quantity, 0)} ta mahsulot
           </span>
         </p>
+        <div className="pt-3">
+          <UserModerationButtons userId={user.id} initialBlocked={user.isBlocked} />
+        </div>
       </div>
 
       {/* Buyurtmalar */}
